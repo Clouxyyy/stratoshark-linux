@@ -1,0 +1,14 @@
+# Build artifacts
+/.build/
+/build/
+/dist/
+/src/
+
+# Arch package output
+*.pkg.tar.*
+*.src.tar.*
+
+# Editor / OS junk
+*.swp
+*.swo
+.DS_Store
