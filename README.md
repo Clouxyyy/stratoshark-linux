@@ -45,6 +45,7 @@ list above, plus `falcosecurity-libs` built from
 git clone git@github.com:Clouxyyy/stratoshark-linux.git
 cd stratoshark-linux
 ./build.sh            # clone upstream tag + configure + compile + package
+./setup-capture.sh    # one-time: enable live capture as a normal user
 ```
 
 The first build takes roughly 10–15 minutes. When it finishes you get:
@@ -71,13 +72,18 @@ The build also produces capture helpers in `extcap/stratoshark/`:
 | `sshdig`    | Capture from a remote host over SSH (via sysdig)    |
 | `falcodump` | Capture logs via Falco plugins (e.g. CloudTrail)    |
 
-Live capture of local syscalls may need elevated privileges or the `scap`
-kernel module / eBPF:
+Live capture of local syscalls uses the `scap` kernel module (`scap-dkms`).
+To capture as a **normal user** (recommended — the GUI itself stays unprivileged),
+run the setup helper once after building:
 
 ```bash
-sudo modprobe scap          # if you installed scap-dkms
-# or capture without a module via modern eBPF (see sysdig/Falco docs)
+./setup-capture.sh
 ```
+
+It loads the `scap` module (and persists it via `/etc/modules-load.d/scap.conf`)
+and grants the required capabilities to `dumpcalls`. If you rebuild or move the
+`dist/` directory, re-run it. Afterwards pick an interface in Stratoshark and
+start capturing.
 
 You can also open existing captures produced by the
 [`sysdig`](https://github.com/draios/sysdig) CLI or Falco (`.scap` files).
