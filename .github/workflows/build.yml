@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Upstream Stratoshark tag (e.g. ssv1.0.0rc2)"
+        required: false
+        default: "ssv1.0.0rc2"
+
+env:
+  STRATOSHARK_TAG: ${{ github.event.inputs.tag || 'ssv1.0.0rc2' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Refresh keyring and install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed archlinux-keyring
+          pacman -S --noconfirm --needed \
+            base-devel cmake ninja git \
+            qt6-base qt6-multimedia qt6-5compat qt6-tools qt6-svg \
+            libpcap libnl libgcrypt gnutls zstd lz4 brotli c-ares speexdsp glib2 \
+            libssh libmaxminddb minizip lua sbc libxml2 libnghttp2 libnghttp3 libxslt \
+            falcosecurity-libs uthash jsoncpp re2 intel-tbb pkgconf flex bison
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Mark workspace as safe for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Build Stratoshark
+        run: ./build.sh --tag "$STRATOSHARK_TAG" --jobs 2
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stratoshark-linux-x86_64
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
