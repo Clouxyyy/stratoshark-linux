@@ -3,6 +3,7 @@
 /build/
 /dist/
 /src/
+/pkg/
 
 # Arch package output
 *.pkg.tar.*
