@@ -57,6 +57,25 @@ jobs:
             .SRCINFO
           generate_release_notes: true
 
+      # --- self-hosted pacman repository (works without the AUR) ---
+      - name: Build pacman repository database
+        run: |
+          pacman -S --noconfirm --needed pacman-contrib
+          mkdir -p public/x86_64
+          cp ./*.pkg.tar.zst public/x86_64/
+          cd public/x86_64
+          repo-add --include-sigs stratoshark.db.tar.gz ./*.pkg.tar.zst 2>/dev/null \
+            || repo-add stratoshark.db.tar.gz ./*.pkg.tar.zst
+
+      - name: Deploy pacman repository to gh-pages
+        if: github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./public
+          keep_files: true
+
   portable:
     name: build portable tarball
     runs-on: ubuntu-latest
@@ -94,7 +113,7 @@ jobs:
           files: dist/*.tar.gz
 
   aur:
-    name: publish to AUR
+    name: publish to AUR (when registration is open)
     needs: package
     if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_AUR == 'true'
     runs-on: ubuntu-latest

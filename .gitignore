@@ -16,3 +16,6 @@
 
 # makepkg source tarball (downloaded into repo root)
 /wireshark-ssv*.tar.gz
+
+# gh-pages repo build output
+/public/

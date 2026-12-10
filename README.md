@@ -18,7 +18,39 @@ it yourself. This repository automates that build and packages it properly.
 
 Pick whichever fits your workflow. All four produce the same application.
 
+### Pacman repository (no AUR account needed)
+
+A self-hosted `pacman` repository is published to GitHub Pages by CI, so you
+get automatic updates with plain `pacman`:
+
+```bash
+sudo tee /etc/pacman.d/stratoshark.conf >/dev/null <<'EOF'
+[stratoshark]
+SigLevel = Optional TrustAll
+Server = https://clouxyyy.github.io/stratoshark-linux/$arch
+EOF
+
+sudo sed -i '/^\[stratoshark\]/d' /etc/pacman.conf
+sudo sed -i '/stratoshark.conf/d' /etc/pacman.conf
+echo 'Include = /etc/pacman.d/stratoshark.conf' | sudo tee -a /etc/pacman.conf >/dev/null
+
+sudo pacman -Sy stratoshark      # install
+sudo pacman -Syu                 # update later
+```
+
+> The repo is unsigned, hence `TrustAll`. If you prefer signatures, download
+> the package and verify the checksum by hand.
+
+Remove it again with:
+
+```bash
+sudo pacman -Rns stratoshark
+sudo sed -i '/stratoshark.conf/d' /etc/pacman.conf
+```
+
 ### AUR
+
+Available once AUR registration reopens (it is currently paused upstream):
 
 ```bash
 yay -S stratoshark      # or: paru -S stratoshark
